@@ -3,17 +3,157 @@ const { shuffledBag, letterFor, validGame } = window.BingoEngine;
 
 const storageKey = 'gira-bingo-game-v1';
 const $ = id => document.getElementById(id);
+const soundKey = 'gira-bingo-sound-v1';
 const els = {
   board: $('board'), history: $('history'), machine: $('machine'), resultBall: $('result-ball'),
   ballLetter: $('ball-letter'), ballNumber: $('ball-number'), drawCaption: $('draw-caption'),
   drawButton: $('draw-button'), drawButtonText: $('draw-button-text'), resetButton: $('reset-button'),
   drawnCount: $('drawn-count'), totalCount: $('total-count'), remainingCount: $('remaining-count'),
   latestBall: $('latest-ball'), historyCount: $('history-count'), gameStatus: $('game-status'), announcement: $('announcement'),
-  saveStatus: $('save-status'), fullscreenButton: $('fullscreen-button')
+  saveStatus: $('save-status'), fullscreenButton: $('fullscreen-button'), soundButton: $('sound-button')
 };
 let game;
 let spinning = false;
 let storageWorks = true;
+let soundEnabled = true;
+let audioCtx;
+let masterGain;
+let compressor;
+
+function loadSoundPreference() {
+  try { const saved = localStorage.getItem(soundKey); if (saved === 'off') return false; if (saved === 'on') return true; } catch { /* ignore */ }
+  return true;
+}
+function saveSoundPreference() {
+  try { localStorage.setItem(soundKey, soundEnabled ? 'on' : 'off'); } catch { /* ignore */ }
+}
+function renderSoundButton() {
+  if (!els.soundButton) return;
+  els.soundButton.textContent = soundEnabled ? '🔊 Som ligado' : '🔇 Som desligado';
+  els.soundButton.setAttribute('aria-pressed', String(soundEnabled));
+  els.soundButton.setAttribute('aria-label', soundEnabled ? 'Desativar som' : 'Ativar som');
+}
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) {
+    audioCtx = new Ctx();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 1.0;
+    compressor = audioCtx.createDynamicsCompressor();
+    compressor.threshold.value = -20;
+    compressor.knee.value = 24;
+    compressor.ratio.value = 6;
+    compressor.attack.value = 0.003;
+    compressor.release.value = 0.2;
+    masterGain.connect(compressor).connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') { audioCtx.resume().catch(() => {}); }
+  return audioCtx;
+}
+function connectOutput(node) {
+  if (masterGain) node.connect(masterGain);
+  else node.connect(audioCtx.destination);
+}
+function tone({ freq = 440, endFreq = freq, duration = 0.14, type = 'sine', volume = 0.12, when = 0, attack = 0.01, release = 0.08, pan = 0 } = {}) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const start = ctx.currentTime + when;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(Math.max(40, freq), start);
+  if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + duration);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), start + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(gain);
+  let last = gain;
+  if (typeof ctx.createStereoPanner === 'function') {
+    const p = ctx.createStereoPanner();
+    p.pan.setValueAtTime(pan, start);
+    gain.connect(p);
+    last = p;
+  }
+  connectOutput(last);
+  osc.start(start);
+  osc.stop(start + duration + release);
+}
+function noiseBurst({ duration = 0.2, volume = 0.06, when = 0, highpass = 700, lowpass = 9000 } = {}) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const start = ctx.currentTime + when;
+  const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.setValueAtTime(highpass, start);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(lowpass, start);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), start + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  source.connect(hp).connect(lp).connect(gain);
+  connectOutput(gain);
+  source.start(start);
+  source.stop(start + duration + 0.03);
+}
+const sfx = {
+  click() {
+    tone({ freq: 920, endFreq: 520, duration: 0.08, type: 'triangle', volume: 0.16, attack: 0.003, release: 0.04 });
+    noiseBurst({ duration: 0.035, volume: 0.08, highpass: 1000, lowpass: 8000 });
+  },
+  spin() {
+    // drum-roll / raffle tumble
+    noiseBurst({ duration: 1.15, volume: 0.16, when: 0, highpass: 450, lowpass: 5000 });
+    noiseBurst({ duration: 0.45, volume: 0.09, when: 0.12, highpass: 1600, lowpass: 9000 });
+    const ticks = [0, 0.06, 0.12, 0.19, 0.27, 0.36, 0.46, 0.58, 0.72, 0.88, 1.04];
+    ticks.forEach((when, i) => {
+      const p = i / Math.max(1, ticks.length - 1);
+      tone({ freq: 170 + (1 - p) * 260, endFreq: 80, duration: 0.06, type: 'square', volume: 0.055 - p * 0.02, when, attack: 0.001, release: 0.03, pan: i % 2 ? 0.18 : -0.18 });
+      tone({ freq: 620 - p * 220, endFreq: 240, duration: 0.045, type: 'triangle', volume: 0.035, when: when + 0.008, attack: 0.001, release: 0.02 });
+    });
+    tone({ freq: 120, endFreq: 65, duration: 1.0, type: 'sine', volume: 0.11, when: 0.02, attack: 0.02, release: 0.12 });
+  },
+  reveal() {
+    // pop + bright bingo chime
+    noiseBurst({ duration: 0.08, volume: 0.14, when: 0, highpass: 700, lowpass: 8000 });
+    tone({ freq: 140, endFreq: 70, duration: 0.12, type: 'sine', volume: 0.18, when: 0, attack: 0.002, release: 0.06 }); // thump
+    tone({ freq: 523.25, duration: 0.14, type: 'triangle', volume: 0.16, when: 0.02, attack: 0.004, release: 0.07 }); // C5
+    tone({ freq: 783.99, duration: 0.2, type: 'sine', volume: 0.2, when: 0.07, attack: 0.006, release: 0.1 }); // G5
+    tone({ freq: 1046.5, duration: 0.28, type: 'sine', volume: 0.18, when: 0.14, attack: 0.008, release: 0.14 }); // C6
+    tone({ freq: 1567.98, duration: 0.34, type: 'triangle', volume: 0.1, when: 0.2, attack: 0.01, release: 0.18 }); // G6 sparkle
+    tone({ freq: 2093, duration: 0.18, type: 'sine', volume: 0.05, when: 0.24, attack: 0.01, release: 0.12 }); // C7 shimmer
+  },
+  complete() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568];
+    notes.forEach((freq, i) => {
+      tone({ freq, duration: 0.32, type: 'sine', volume: 0.16, when: i * 0.1, attack: 0.008, release: 0.14 });
+      tone({ freq: freq / 2, duration: 0.28, type: 'triangle', volume: 0.06, when: i * 0.1, attack: 0.01, release: 0.12 });
+    });
+    noiseBurst({ duration: 0.22, volume: 0.09, when: 0.04, highpass: 1000, lowpass: 10000 });
+    tone({ freq: 130.81, duration: 0.5, type: 'sine', volume: 0.1, when: 0, attack: 0.01, release: 0.2 });
+  },
+  reset() {
+    tone({ freq: 520, endFreq: 180, duration: 0.16, type: 'triangle', volume: 0.14, attack: 0.004, release: 0.07 });
+    tone({ freq: 260, endFreq: 110, duration: 0.18, type: 'sine', volume: 0.08, when: 0.02, attack: 0.005, release: 0.08 });
+  },
+  toggle(on) {
+    if (on) {
+      tone({ freq: 523.25, duration: 0.09, type: 'sine', volume: 0.14, when: 0, attack: 0.005, release: 0.05 });
+      tone({ freq: 1046.5, duration: 0.14, type: 'triangle', volume: 0.11, when: 0.05, attack: 0.005, release: 0.08 });
+    } else {
+      tone({ freq: 320, endFreq: 160, duration: 0.1, type: 'triangle', volume: 0.1, when: 0, attack: 0.005, release: 0.05 });
+    }
+  }
+};
 
 function loadGame() {
   try { const saved = JSON.parse(localStorage.getItem(storageKey)); if (validGame(saved)) return saved; } catch { /* Storage can be unavailable. */ }
@@ -75,10 +215,21 @@ function render() {
   els.gameStatus.textContent = count === game.total ? 'FINALIZADO' : 'EM JOGO';
   renderBoard(); renderHistory();
 }
-function newGame(total) { game = { total, bag: shuffledBag(total), cursor: 0 }; saveGame(); render(); els.announcement.textContent = `Nova partida de ${total} pedras iniciada.`; }
+function newGame(total, announce = true) {
+  game = { total, bag: shuffledBag(total), cursor: 0 };
+  saveGame();
+  render();
+  if (announce) {
+    sfx.reset();
+    els.announcement.textContent = `Nova partida de ${total} pedras iniciada.`;
+  }
+}
 
 function draw() {
   if (spinning || game.cursor >= game.total) return;
+  ensureAudio();
+  sfx.click();
+  sfx.spin();
   spinning = true; els.drawButton.disabled = true; els.drawButtonText.textContent = 'GIRANDO...';
   els.drawCaption.textContent = 'Misturando as pedras...'; els.machine.classList.add('spinning');
   const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1250;
@@ -87,9 +238,12 @@ function draw() {
     els.machine.classList.remove('spinning'); render();
     els.resultBall.classList.remove('pop'); void els.resultBall.offsetWidth; els.resultBall.classList.add('pop');
     const n = game.bag[game.cursor - 1]; els.announcement.textContent = `Pedra sorteada: ${letterFor(n, game.total) ? `${letterFor(n, game.total)}, ` : ''}${n}.`;
+    if (game.cursor === game.total) sfx.complete(); else sfx.reveal();
   }, delay);
 }
 
+soundEnabled = loadSoundPreference();
+renderSoundButton();
 try { game = loadGame(); saveGame(); render(); }
 catch {
   els.drawButton.disabled = true;
@@ -99,6 +253,12 @@ catch {
 }
 if (game) {
 els.drawButton.addEventListener('click', draw);
+els.soundButton?.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  saveSoundPreference();
+  renderSoundButton();
+  if (soundEnabled) { ensureAudio(); sfx.toggle(true); } else { /* keep silent when turning off */ }
+});
 if (!document.documentElement.requestFullscreen) els.fullscreenButton.hidden = true;
 els.fullscreenButton.addEventListener('click', async () => {
   try {
@@ -107,10 +267,11 @@ els.fullscreenButton.addEventListener('click', async () => {
   } catch { els.fullscreenButton.hidden = true; }
 });
 document.addEventListener('fullscreenchange', () => { els.fullscreenButton.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; });
-els.resetButton.addEventListener('click', () => { if (confirm('Começar uma nova partida? O sorteio atual será apagado.')) newGame(game.total); });
+els.resetButton.addEventListener('click', () => { if (confirm('Começar uma nova partida? O sorteio atual será apagado.')) { sfx.click(); newGame(game.total); } });
 document.querySelectorAll('.mode').forEach(button => button.addEventListener('click', () => {
   const total = Number(button.dataset.mode); if (total === game.total || spinning) return;
   if (game.cursor > 0 && !confirm(`Mudar para ${total} pedras e começar uma nova partida?`)) return;
+  sfx.click();
   newGame(total);
 }));
 document.addEventListener('keydown', event => {

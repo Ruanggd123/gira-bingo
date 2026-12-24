@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091a20">
+  <meta name="description" content="Sorteador de bingo justo e sem repetição para usar no celular.">
+  <title>Gira Bingo — Sorteador</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Gira Bingo, início"><span class="brand-icon">✳</span><span>GIRA<span class="brand-accent">BINGO</span></span></a>
+      <span class="live-pill"><span></span> PRONTO PARA JOGAR</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="main-title">
+        <div class="hero-copy">
+          <p class="eyebrow">SORTEADOR DIGITAL</p>
+          <h1 id="main-title">A próxima pedra<br><em>está chegando.</em></h1>
+          <p class="intro">Seu globo de bingo no bolso. Gire, anuncie e acompanhe cada número sem perder a conta.</p>
+          <div class="mode-line">
+            <span class="mode-label">MODO DE JOGO</span>
+            <div class="segmented" role="group" aria-label="Modo de jogo">
+              <button type="button" class="mode active" data-mode="75" aria-pressed="true">75 bolas</button>
+              <button type="button" class="mode" data-mode="90" aria-pressed="false">90 bolas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="draw-panel">
+          <div class="panel-head"><span>O GLOBO</span><span class="status-dot">● <span id="game-status">EM JOGO</span></span></div>
+          <div class="machine" id="machine" aria-hidden="true">
+            <div class="machine-rim"></div>
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="decor-ball decor-one">8</div><div class="decor-ball decor-two">24</div><div class="decor-ball decor-three">51</div><div class="decor-ball decor-four">67</div>
+            <div class="result-ball" id="result-ball"><span id="ball-letter"></span><strong id="ball-number">?</strong></div>
+            <div class="machine-shine"></div>
+          </div>
+          <p class="draw-caption" id="draw-caption">Toque para revelar a primeira pedra</p>
+          <button id="draw-button" class="draw-button" type="button"><span class="button-spark">✳</span><span id="draw-button-text">GIRAR O GLOBO</span><span aria-hidden="true">↗</span></button>
+          <p class="keyboard-hint">ou pressione <kbd>espaço</kbd></p>
+          <button id="fullscreen-button" class="fullscreen-button" type="button">⛶ Tela cheia</button>
+        </div>
+      </section>
+
+      <section class="dashboard" aria-label="Andamento da partida">
+        <div class="stat"><span class="stat-label">PEDRAS SORTEADAS</span><div><strong id="drawn-count">0</strong><span id="total-count">/ 75</span></div></div>
+        <div class="stat"><span class="stat-label">PEDRAS RESTANTES</span><div><strong id="remaining-count">75</strong><span> no globo</span></div></div>
+        <div class="stat stat-latest"><span class="stat-label">ÚLTIMA PEDRA</span><div><strong id="latest-ball">—</strong></div></div>
+      </section>
+
+      <section class="board-section" aria-labelledby="board-title">
+        <div class="section-heading"><div><p class="eyebrow">ACOMPANHE O JOGO</p><h2 id="board-title">Painel de pedras</h2></div><button type="button" id="reset-button" class="reset-button">↻ <span>Nova partida</span></button></div>
+        <p class="board-description">As pedras sorteadas ficam marcadas aqui. <span id="save-status">A partida é salva automaticamente neste aparelho.</span></p>
+        <div id="board" class="board" aria-label="Pedras do bingo"></div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title"><div class="history-heading"><h2 id="history-title">Ordem do sorteio</h2><span id="history-count">0 pedras</span></div><div id="history" class="history"><p class="empty-history">As pedras aparecerão aqui conforme forem sorteadas.</p></div></section>
+    </main>
+    <footer><span>GIRA BINGO</span><span>Sorteio aleatório · Sem repetições · Feito para jogar</span></footer>
+  </div>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <script defer src="./engine.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

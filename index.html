@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091a20">
+  <meta name="description" content="Sorteador de bingo justo e sem repetição para usar no celular.">
+  <title>Gira Bingo — Sorteador</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+:root{font-family:'DM Sans',Arial,sans-serif;color:#eaf3ed;background:#091a20;font-synthesis:none}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 72% 17%,#164044 0,#091a20 39%,#08171d 100%);min-height:100vh}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #e9dc75;outline-offset:4px}.app-shell{max-width:1260px;padding:0 36px;margin:auto}.topbar{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20}.brand{display:flex;align-items:center;gap:10px;color:#f3f6ed;text-decoration:none;font:900 23px 'Outfit',Arial,sans-serif;letter-spacing:-1px}.brand-icon{font-size:38px;color:#d7e985;line-height:1}.brand-accent{color:#d7e985}.live-pill{border:1px solid #5f8d8160;background:#19423980;border-radius:30px;padding:9px 14px;font-size:10px;font-weight:800;letter-spacing:2px;color:#bfe8c5}.live-pill span{display:inline-block;width:6px;height:6px;background:#b5e68b;border-radius:50%;margin-right:6px;box-shadow:0 0 12px #b5e68b}.hero{display:grid;grid-template-columns:1fr 470px;gap:64px;align-items:center;padding:60px 0 52px}.hero-copy{padding:0 0 22px}.eyebrow{color:#c9e67b;font-size:11px;font-weight:800;letter-spacing:3px;margin:0 0 24px}.hero h1{font:800 clamp(48px,5.1vw,78px)/1.03 'Outfit',Arial,sans-serif;letter-spacing:-4px;margin:0;color:#f3f6ed}.hero h1 em{color:#d3e881;font-style:normal}.intro{color:#9db5b3;font-size:17px;line-height:1.7;max-width:490px;margin:26px 0 45px}.mode-line{display:flex;align-items:center;gap:23px}.mode-label,.stat-label{font-size:11px;color:#8ca8a8;letter-spacing:1.7px;font-weight:800}.segmented{background:#102d34;border:1px solid #31535a;border-radius:12px;padding:4px;display:flex;gap:2px}.mode{border:0;background:transparent;color:#97b1af;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:800}.mode.active{background:#d8ea86;color:#152b27;box-shadow:0 3px 12px #071b1760}.draw-panel{min-height:550px;border:1px solid #46736d;background:linear-gradient(145deg,#1a4647,#0d2c33 60%,#09282f);border-radius:26px;padding:23px 28px 20px;box-shadow:0 20px 70px #0006,inset 0 1px #ffffff18;position:relative;overflow:hidden}.draw-panel:before{content:'';position:absolute;inset:-60% -30% auto 30%;height:430px;background:#72b9a320;filter:blur(100px);pointer-events:none}.panel-head{position:relative;display:flex;justify-content:space-between;color:#aecbc3;font-size:11px;letter-spacing:2px;font-weight:800}.status-dot{color:#b9df89}.status-dot span{color:#a6c9b6}.machine{height:337px;width:337px;margin:4px auto 0;position:relative;border-radius:50%;background:radial-gradient(circle at 48% 43%,#316b68 0,#17434a 51%,#12343d 70%,#092832 100%);border:10px solid #2f6967;box-shadow:0 0 0 7px #123e43,0 0 0 8px #65939070,inset 0 12px 24px #98cdb238,inset 0 -24px 35px #041c2799,0 18px 45px #051a2188}.machine-rim{position:absolute;inset:9px;border:1px solid #82c2ac38;border-radius:50%}.orbit{position:absolute;border:1px solid #a0d7b73d;border-radius:50%;width:85%;height:35%;left:7.5%;top:32%;transform:rotate(-27deg)}.orbit-two{transform:rotate(56deg);width:83%;left:8.5%}.decor-ball{position:absolute;width:49px;height:49px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#eff8cb,#a9d9bd 55%,#4a9b9a);color:#477f79;font:800 15px 'Outfit',Arial;box-shadow:inset -5px -7px 10px #25656b88,0 7px 16px #06293199}.decor-one{top:55px;left:38px}.decor-two{top:42px;right:41px}.decor-three{bottom:53px;left:36px}.decor-four{bottom:43px;right:43px}.result-ball{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);width:168px;height:168px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 28% 20%,#fffdf0 0,#f6efc8 38%,#e6db9a 70%,#c9b96d 100%);box-shadow:inset -14px -18px 26px #b4a3539c,inset 8px 8px 17px #fff9e7,0 18px 30px #001b2388,0 0 0 5px #f7eebd50;color:#1b3a38}.result-ball span{font:800 24px 'Outfit',Arial;line-height:1;color:#549376;min-height:25px}.result-ball strong{font:900 79px/1 'Outfit',Arial;letter-spacing:-4px}.result-ball:not(.has-result) strong{color:#739a86}.machine-shine{position:absolute;inset:15px;border-radius:50%;border-top:2px solid #d7ffe839;pointer-events:none}.spinning .orbit-one{animation:orbitA .55s linear infinite}.spinning .orbit-two{animation:orbitB .6s linear infinite}.spinning .decor-ball{animation:tumble .4s ease-in-out infinite alternate}.spinning .result-ball{animation:spinBall .42s linear infinite}.pop{animation:pop .55s cubic-bezier(.2,1.7,.4,1)}@keyframes orbitA{to{transform:rotate(333deg)}}@keyframes orbitB{to{transform:rotate(416deg)}}@keyframes tumble{to{transform:translate(10px,-12px) rotate(30deg)}}@keyframes spinBall{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes pop{0%{transform:translate(-50%,-50%) scale(.65)}60%{transform:translate(-50%,-50%) scale(1.12)}100%{transform:translate(-50%,-50%) scale(1)}}.draw-caption{text-align:center;color:#b4cfca;margin:9px 0 22px;font-size:14px;position:relative}.draw-button{position:relative;width:100%;height:62px;border:0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 23px;background:#d9eb86;color:#182c27;font:900 16px 'Outfit',Arial;letter-spacing:1px;box-shadow:0 7px 0 #9db052,0 15px 25px #001e1c80;transition:transform .16s,box-shadow .16s,background .16s}.draw-button:not(:disabled):hover{background:#e9f7a3;transform:translateY(-2px);box-shadow:0 9px 0 #9db052,0 17px 25px #001e1c80}.draw-button:not(:disabled):active{transform:translateY(5px);box-shadow:0 2px 0 #9db052}.draw-button:disabled{cursor:default;opacity:.78}.button-spark{font-size:25px}.keyboard-hint{text-align:center;color:#7a9d9a;font-size:11px;margin:17px 0 0}.keyboard-hint kbd{border:1px solid #77979060;padding:3px 6px;border-radius:4px;font:inherit;color:#b9cbc1}.dashboard{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #315357;border-radius:18px;background:#0d272e;overflow:hidden}.stat{padding:23px 31px;border-right:1px solid #315357}.stat:last-child{border:0}.stat div{margin-top:10px}.stat strong{font:800 35px/1 'Outfit',Arial;color:#f1f5e9}.stat div span{font-size:15px;color:#8ca8a8;margin-left:5px}.stat-latest strong{color:#d8eb86}.board-section{padding:75px 0 30px}.section-heading,.history-heading{display:flex;justify-content:space-between;align-items:end;gap:20px}.section-heading .eyebrow{margin-bottom:10px}h2{font:800 34px 'Outfit',Arial;letter-spacing:-1px;margin:0}.reset-button{border:1px solid #5e8581;background:#123138;color:#d9e8d5;padding:13px 16px;border-radius:10px;font-size:12px;font-weight:800;letter-spacing:1px}.reset-button:hover{background:#1d484b}.board-description{color:#8ea9a9;font-size:14px;margin:13px 0 27px}.board{background:#0d272e;border:1px solid #315357;border-radius:19px;padding:24px;display:flex;gap:15px}.board-column{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.column-heading{grid-column:1/-1;color:#d9eb86;text-align:center;font:900 25px 'Outfit',Arial;margin-bottom:5px}.board-cell{height:44px;border-radius:8px;background:#16363d;border:1px solid #2b4b50;display:grid;place-items:center;color:#78999a;font:700 16px 'Outfit',Arial;transition:background .25s,transform .25s}.board-cell.called{background:#d6e883;color:#18332e;border-color:#e8f8a2;box-shadow:0 3px 8px #0003}.board-ninety{width:100%;display:grid;grid-template-columns:repeat(10,1fr);gap:8px}.history-section{padding:38px 0 88px}.history-heading{align-items:center;margin-bottom:20px}.history-heading h2{font-size:24px}.history-heading span{color:#9ab7b1;font-size:13px}.history{min-height:79px;border:1px solid #315357;background:#0d272e;border-radius:17px;padding:17px;display:flex;flex-wrap:wrap;align-items:center;gap:9px}.empty-history{color:#78999a;font-size:13px;margin:0}.history-chip{min-width:46px;height:44px;padding:0 10px;border-radius:9px;background:#1c4146;border:1px solid #41686a;display:grid;place-items:center;color:#d9eae0;font:800 15px 'Outfit',Arial}.history-chip.newest{background:#d9eb86;border-color:#e6f49e;color:#1a332d}footer{border-top:1px solid #315357;padding:27px 0 40px;display:flex;justify-content:space-between;gap:20px;color:#718d8d;font-size:12px}footer span:first-child{font:900 15px 'Outfit',Arial;color:#c2d7bc}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1000px){.hero{grid-template-columns:1fr 410px;gap:24px}.hero h1{font-size:58px}.draw-panel{padding-left:20px;padding-right:20px}.machine{width:310px;height:310px}.board{gap:8px;padding:15px}.board-column{gap:5px}.board-cell{height:38px}}
+@media(max-width:740px){.app-shell{padding:0 17px}.topbar{height:68px}.brand{font-size:19px}.brand-icon{font-size:30px}.live-pill{font-size:8px;letter-spacing:1px;padding:8px}.hero{display:flex;flex-direction:column;gap:20px;align-items:stretch;padding:38px 0 27px}.hero-copy{padding:0}.hero h1{font-size:clamp(43px,10.5vw,70px);letter-spacing:-2.5px}.eyebrow{margin-bottom:15px}.intro{font-size:15px;line-height:1.55;margin:17px 0 26px}.mode-line{gap:12px;justify-content:space-between}.mode-label{font-size:9px}.mode{padding:10px 13px;font-size:12px}.draw-panel{min-height:0;padding:19px 18px 19px;border-radius:20px}.machine{width:min(75vw,300px);height:min(75vw,300px);margin-top:5px}.result-ball{width:48%;height:48%}.result-ball strong{font-size:clamp(55px,16vw,75px)}.result-ball span{font-size:21px;min-height:20px}.decor-ball{width:15%;height:15%;font-size:12px}.draw-caption{margin:14px 0 17px}.draw-button{height:58px}.dashboard{grid-template-columns:repeat(3,1fr)}.stat{padding:18px 11px}.stat-label{font-size:8px;letter-spacing:.8px}.stat strong{font-size:27px}.stat div span{font-size:10px;margin-left:2px}.board-section{padding-top:50px}.section-heading{align-items:center}.section-heading h2{font-size:27px}.reset-button{font-size:11px;padding:10px}.reset-button span{display:none}.board-description{font-size:12px;line-height:1.5}.board{overflow-x:auto;gap:4px;padding:10px;border-radius:13px}.board-column{min-width:0;gap:3px}.column-heading{font-size:21px}.board-cell{height:31px;border-radius:5px;font-size:12px}.board-ninety{gap:4px}.history-section{padding-bottom:55px}footer{font-size:10px;line-height:1.5}}
+@media(max-width:390px){.board-cell{height:26px;font-size:10px}.board{padding:7px}.board-column{gap:2px}.machine{width:270px;height:270px}.hero h1{font-size:42px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.fullscreen-button{display:block;margin:15px auto 0;border:0;background:transparent;color:#b5d0c8;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}.fullscreen-button:hover{color:#e5f5d7}.fullscreen-button[hidden]{display:none}.save-error{color:#ffbd9f;font-weight:700}.history-chip{height:54px;min-width:57px;display:flex;flex-direction:column;gap:1px;justify-content:center}.history-chip small{font:700 10px 'DM Sans',Arial;color:#9bc4b7}.history-chip strong{font:800 17px 'Outfit',Arial}.history-chip.newest small{color:#4f715c}
+@media(max-width:740px){.reset-button{white-space:nowrap;letter-spacing:0;font-size:12px}.reset-button span{display:inline}.board-column{grid-template-columns:minmax(0,1fr);gap:5px}.board-cell{height:32px;font-size:13px}.board{gap:6px}.history-chip{min-width:52px}.fullscreen-button{margin-top:13px}}
+@media(max-width:390px){.section-heading h2{font-size:24px}.reset-button{padding:9px 8px;font-size:11px}.board-cell{height:30px;font-size:12px}.board-ninety{gap:3px}.board-ninety .board-cell{font-size:10px}}
+.result-ball span{display:grid;place-items:center;min-height:0;width:41px;height:37px;margin-bottom:2px;border-radius:11px;background:#21534a;color:#e4f6a2;font:900 29px/1 'Outfit',Arial;box-shadow:inset 0 1px #ffffff35,0 3px 8px #173f3550}.result-ball span:empty{display:none}.result-ball strong{font-size:74px}.draw-caption{font-weight:700;color:#e1f1cf}
+@media(max-width:740px){.result-ball span{width:35px;height:32px;border-radius:9px;font-size:25px}.result-ball strong{font-size:clamp(49px,15vw,70px)}}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Gira Bingo, início"><span class="brand-icon">✳</span><span>GIRA<span class="brand-accent">BINGO</span></span></a>
+      <span class="live-pill"><span></span> PRONTO PARA JOGAR</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="main-title">
+        <div class="hero-copy">
+          <p class="eyebrow">SORTEADOR DIGITAL</p>
+          <h1 id="main-title">A próxima pedra<br><em>está chegando.</em></h1>
+          <p class="intro">Seu globo de bingo no bolso. Gire, anuncie e acompanhe cada número sem perder a conta.</p>
+          <div class="mode-line">
+            <span class="mode-label">MODO DE JOGO</span>
+            <div class="segmented" role="group" aria-label="Modo de jogo">
+              <button type="button" class="mode active" data-mode="75" aria-pressed="true">75 bolas</button>
+              <button type="button" class="mode" data-mode="90" aria-pressed="false">90 bolas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="draw-panel">
+          <div class="panel-head"><span>O GLOBO</span><span class="status-dot">● <span id="game-status">EM JOGO</span></span></div>
+          <div class="machine" id="machine" aria-hidden="true">
+            <div class="machine-rim"></div>
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="decor-ball decor-one">8</div><div class="decor-ball decor-two">24</div><div class="decor-ball decor-three">51</div><div class="decor-ball decor-four">67</div>
+            <div class="result-ball" id="result-ball"><span id="ball-letter"></span><strong id="ball-number">?</strong></div>
+            <div class="machine-shine"></div>
+          </div>
+          <p class="draw-caption" id="draw-caption">Toque para revelar a primeira pedra</p>
+          <button id="draw-button" class="draw-button" type="button"><span class="button-spark">✳</span><span id="draw-button-text">GIRAR O GLOBO</span><span aria-hidden="true">↗</span></button>
+          <p class="keyboard-hint">ou pressione <kbd>espaço</kbd></p>
+          <button id="fullscreen-button" class="fullscreen-button" type="button">⛶ Tela cheia</button>
+        </div>
+      </section>
+
+      <section class="dashboard" aria-label="Andamento da partida">
+        <div class="stat"><span class="stat-label">PEDRAS SORTEADAS</span><div><strong id="drawn-count">0</strong><span id="total-count">/ 75</span></div></div>
+        <div class="stat"><span class="stat-label">PEDRAS RESTANTES</span><div><strong id="remaining-count">75</strong><span> no globo</span></div></div>
+        <div class="stat stat-latest"><span class="stat-label">ÚLTIMA PEDRA</span><div><strong id="latest-ball">—</strong></div></div>
+      </section>
+
+      <section class="board-section" aria-labelledby="board-title">
+        <div class="section-heading"><div><p class="eyebrow">ACOMPANHE O JOGO</p><h2 id="board-title">Painel de pedras</h2></div><button type="button" id="reset-button" class="reset-button">↻ <span>Nova partida</span></button></div>
+        <p class="board-description">As pedras sorteadas ficam marcadas aqui. <span id="save-status">A partida é salva automaticamente neste aparelho.</span></p>
+        <div id="board" class="board" aria-label="Pedras do bingo"></div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title"><div class="history-heading"><h2 id="history-title">Ordem do sorteio</h2><span id="history-count">0 pedras</span></div><div id="history" class="history"><p class="empty-history">As pedras aparecerão aqui conforme forem sorteadas.</p></div></section>
+    </main>
+    <footer><span>GIRA BINGO</span><span>Sorteio aleatório · Sem repetições · Feito para jogar</span></footer>
+  </div>
+  <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <script>
+function randomInt(max, cryptoSource = globalThis.crypto) {
+  if (!Number.isSafeInteger(max) || max < 1 || max > 0x100000000) throw new RangeError('Limite inválido');
+  const range = 0x100000000;
+  const cutoff = range - (range % max);
+  const value = new Uint32Array(1);
+  do { cryptoSource.getRandomValues(value); } while (value[0] >= cutoff);
+  return value[0] % max;
+}
+
+function shuffledBag(total, cryptoSource = globalThis.crypto) {
+  if (total !== 75 && total !== 90) throw new RangeError('Modo inválido');
+  const bag = Array.from({ length: total }, (_, i) => i + 1);
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1, cryptoSource);
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  return bag;
+}
+
+function letterFor(number, total) {
+  return total === 75 ? 'BINGO'[Math.floor((number - 1) / 15)] : '';
+}
+
+function validGame(game) {
+  if (!game || (game.total !== 75 && game.total !== 90) || !Array.isArray(game.bag) || game.bag.length !== game.total || !Number.isInteger(game.cursor) || game.cursor < 0 || game.cursor > game.total) return false;
+  const seen = new Set(game.bag);
+  return seen.size === game.total && game.bag.every(n => Number.isInteger(n) && n >= 1 && n <= game.total);
+}
+
+const BingoEngine = { randomInt, shuffledBag, letterFor, validGame };
+if (typeof window !== 'undefined') window.BingoEngine = BingoEngine;
+if (typeof module !== 'undefined') module.exports = BingoEngine;
+
+</script>
+  <script>
+{
+const { shuffledBag, letterFor, validGame } = window.BingoEngine;
+
+const storageKey = 'gira-bingo-game-v1';
+const $ = id => document.getElementById(id);
+const els = {
+  board: $('board'), history: $('history'), machine: $('machine'), resultBall: $('result-ball'),
+  ballLetter: $('ball-letter'), ballNumber: $('ball-number'), drawCaption: $('draw-caption'),
+  drawButton: $('draw-button'), drawButtonText: $('draw-button-text'), resetButton: $('reset-button'),
+  drawnCount: $('drawn-count'), totalCount: $('total-count'), remainingCount: $('remaining-count'),
+  latestBall: $('latest-ball'), historyCount: $('history-count'), gameStatus: $('game-status'), announcement: $('announcement'),
+  saveStatus: $('save-status'), fullscreenButton: $('fullscreen-button')
+};
+let game;
+let spinning = false;
+let storageWorks = true;
+
+function loadGame() {
+  try { const saved = JSON.parse(localStorage.getItem(storageKey)); if (validGame(saved)) return saved; } catch { /* Storage can be unavailable. */ }
+  return { total: 75, bag: shuffledBag(75), cursor: 0 };
+}
+function saveGame() {
+  try { localStorage.setItem(storageKey, JSON.stringify(game)); storageWorks = true; }
+  catch { storageWorks = false; }
+  els.saveStatus.textContent = storageWorks ? 'A partida é salva automaticamente neste aparelho.' : 'Atenção: este navegador não permitiu salvar a partida. Use o site em uma aba normal.';
+  els.saveStatus.classList.toggle('save-error', !storageWorks);
+}
+function label(number) { return `${letterFor(number, game.total)}${number}`; }
+
+function renderBoard() {
+  const drawn = new Set(game.bag.slice(0, game.cursor));
+  const fragment = document.createDocumentFragment();
+  if (game.total === 75) {
+    for (let column = 0; column < 5; column++) {
+      const group = document.createElement('div'); group.className = 'board-column';
+      const heading = document.createElement('div'); heading.className = 'column-heading'; heading.textContent = 'BINGO'[column]; group.append(heading);
+      for (let n = column * 15 + 1; n <= column * 15 + 15; n++) group.append(makeBoardCell(n, drawn));
+      fragment.append(group);
+    }
+  } else {
+    const group = document.createElement('div'); group.className = 'board-ninety';
+    for (let n = 1; n <= 90; n++) group.append(makeBoardCell(n, drawn));
+    fragment.append(group);
+  }
+  els.board.replaceChildren(fragment);
+}
+function makeBoardCell(n, drawn) {
+  const cell = document.createElement('div'); cell.className = `board-cell${drawn.has(n) ? ' called' : ''}`;
+  cell.textContent = n; cell.setAttribute('aria-label', `Pedra ${label(n)}${drawn.has(n) ? ', sorteada' : ', não sorteada'}`);
+  return cell;
+}
+function renderHistory() {
+  const numbers = game.bag.slice(0, game.cursor);
+  if (!numbers.length) { els.history.innerHTML = '<p class="empty-history">As pedras aparecerão aqui conforme forem sorteadas.</p>'; return; }
+  const fragment = document.createDocumentFragment();
+  numbers.forEach((n, i) => {
+    const chip = document.createElement('span'); chip.className = `history-chip${i === numbers.length - 1 ? ' newest' : ''}`;
+    const order = document.createElement('small'); order.textContent = `#${i + 1}`;
+    const value = document.createElement('strong'); value.textContent = label(n);
+    chip.append(order, value); chip.setAttribute('aria-label', `${i + 1}ª pedra: ${label(n)}`); fragment.append(chip);
+  });
+  els.history.replaceChildren(fragment);
+}
+function render() {
+  const count = game.cursor, latest = count ? game.bag[count - 1] : null;
+  document.querySelectorAll('.mode').forEach(button => { const active = Number(button.dataset.mode) === game.total; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+  els.drawnCount.textContent = count; els.totalCount.textContent = `/ ${game.total}`; els.remainingCount.textContent = game.total - count;
+  els.latestBall.textContent = latest ? label(latest) : '—'; els.historyCount.textContent = `${count} ${count === 1 ? 'pedra' : 'pedras'}`;
+  els.ballLetter.textContent = latest ? letterFor(latest, game.total) : '';
+  els.ballNumber.textContent = latest ?? '?';
+  els.resultBall.classList.toggle('has-result', Boolean(latest));
+  els.drawCaption.textContent = count === game.total ? 'Todas as pedras foram sorteadas!' : latest ? (game.total === 75 ? `Letra ${letterFor(latest, game.total)} · Número ${latest}` : `Número ${latest} sorteado`) : 'Toque para revelar a primeira pedra';
+  els.drawButtonText.textContent = count === game.total ? 'PARTIDA CONCLUÍDA' : 'GIRAR O GLOBO';
+  els.drawButton.disabled = spinning || count === game.total;
+  els.gameStatus.textContent = count === game.total ? 'FINALIZADO' : 'EM JOGO';
+  renderBoard(); renderHistory();
+}
+function newGame(total) { game = { total, bag: shuffledBag(total), cursor: 0 }; saveGame(); render(); els.announcement.textContent = `Nova partida de ${total} pedras iniciada.`; }
+
+function draw() {
+  if (spinning || game.cursor >= game.total) return;
+  spinning = true; els.drawButton.disabled = true; els.drawButtonText.textContent = 'GIRANDO...';
+  els.drawCaption.textContent = 'Misturando as pedras...'; els.machine.classList.add('spinning');
+  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1250;
+  window.setTimeout(() => {
+    game.cursor += 1; saveGame(); spinning = false;
+    els.machine.classList.remove('spinning'); render();
+    els.resultBall.classList.remove('pop'); void els.resultBall.offsetWidth; els.resultBall.classList.add('pop');
+    const n = game.bag[game.cursor - 1]; els.announcement.textContent = `Pedra sorteada: ${letterFor(n, game.total) ? `${letterFor(n, game.total)}, ` : ''}${n}.`;
+  }, delay);
+}
+
+try { game = loadGame(); saveGame(); render(); }
+catch {
+  els.drawButton.disabled = true;
+  els.drawButtonText.textContent = 'NAVEGADOR INCOMPATÍVEL';
+  els.drawCaption.textContent = 'Abra o site no Chrome, Safari ou Firefox atualizado.';
+  els.saveStatus.textContent = 'Não foi possível iniciar o sorteio neste navegador.';
+}
+if (game) {
+els.drawButton.addEventListener('click', draw);
+if (!document.documentElement.requestFullscreen) els.fullscreenButton.hidden = true;
+els.fullscreenButton.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { els.fullscreenButton.hidden = true; }
+});
+document.addEventListener('fullscreenchange', () => { els.fullscreenButton.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; });
+els.resetButton.addEventListener('click', () => { if (confirm('Começar uma nova partida? O sorteio atual será apagado.')) newGame(game.total); });
+document.querySelectorAll('.mode').forEach(button => button.addEventListener('click', () => {
+  const total = Number(button.dataset.mode); if (total === game.total || spinning) return;
+  if (game.cursor > 0 && !confirm(`Mudar para ${total} pedras e começar uma nova partida?`)) return;
+  newGame(total);
+}));
+document.addEventListener('keydown', event => {
+  if (event.code === 'Space' && !event.repeat && !['BUTTON', 'INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) { event.preventDefault(); draw(); }
+});
+}
+}
+
+</script>
+</body>
+</html>

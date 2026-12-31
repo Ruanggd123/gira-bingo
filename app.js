@@ -1,5 +1,5 @@
 {
-const { shuffledBag, letterFor, validGame } = window.BingoEngine;
+const { shuffledBag, letterFor, drawTiebreak, validTiebreak, validGame } = window.BingoEngine;
 
 const storageKey = 'gira-bingo-game-v1';
 const $ = id => document.getElementById(id);
@@ -10,10 +10,14 @@ const els = {
   drawButton: $('draw-button'), drawButtonText: $('draw-button-text'), resetButton: $('reset-button'),
   drawnCount: $('drawn-count'), totalCount: $('total-count'), remainingCount: $('remaining-count'),
   latestBall: $('latest-ball'), historyCount: $('history-count'), gameStatus: $('game-status'), announcement: $('announcement'),
-  saveStatus: $('save-status'), fullscreenButton: $('fullscreen-button'), soundButton: $('sound-button')
+  saveStatus: $('save-status'), fullscreenButton: $('fullscreen-button'), soundButton: $('sound-button'),
+  recentBalls: $('recent-balls'), tiebreakGame: $('tiebreak-game'), tiebreakOne: $('tiebreak-one'),
+  tiebreakTwo: $('tiebreak-two'), tiebreakResult: $('tiebreak-result'), tiebreakButton: $('tiebreak-button'),
+  tiebreakPlayerOne: $('tiebreak-player-one'), tiebreakPlayerTwo: $('tiebreak-player-two')
 };
 let game;
 let spinning = false;
+let tiebreakSpinning = false;
 let storageWorks = true;
 let soundEnabled = true;
 let audioCtx;
@@ -156,7 +160,13 @@ const sfx = {
 };
 
 function loadGame() {
-  try { const saved = JSON.parse(localStorage.getItem(storageKey)); if (validGame(saved)) return saved; } catch { /* Storage can be unavailable. */ }
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (validGame(saved)) {
+      if (saved.tiebreak && !validTiebreak(saved.tiebreak, saved.total)) delete saved.tiebreak;
+      return saved;
+    }
+  } catch { /* Storage can be unavailable. */ }
   return { total: 75, bag: shuffledBag(75), cursor: 0 };
 }
 function saveGame() {
@@ -201,6 +211,26 @@ function renderHistory() {
   });
   els.history.replaceChildren(fragment);
 }
+function renderRecent() {
+  const numbers = game.bag.slice(Math.max(0, game.cursor - 5), game.cursor).reverse();
+  if (!numbers.length) { els.recentBalls.innerHTML = '<span class="recent-empty">Aguardando a primeira pedra</span>'; return; }
+  const fragment = document.createDocumentFragment();
+  numbers.forEach((n, i) => {
+    const chip = document.createElement('span'); chip.className = `recent-chip${i === 0 ? ' current' : ''}`;
+    chip.textContent = label(n); chip.setAttribute('aria-label', `${i === 0 ? 'Última pedra' : 'Pedra anterior'}: ${label(n)}`); fragment.append(chip);
+  });
+  els.recentBalls.replaceChildren(fragment);
+}
+function renderTiebreak() {
+  const result = game.tiebreak;
+  els.tiebreakOne.textContent = result ? label(result.first) : '?';
+  els.tiebreakTwo.textContent = result ? label(result.second) : '?';
+  els.tiebreakPlayerOne.classList.toggle('winner', Boolean(result && result.winner === 1));
+  els.tiebreakPlayerTwo.classList.toggle('winner', Boolean(result && result.winner === 2));
+  els.tiebreakResult.textContent = result ? `Ganhador ${result.winner} venceu com a pedra ${label(result.winner === 1 ? result.first : result.second)}!` : 'Pronto para desempatar';
+  els.tiebreakButton.textContent = result ? 'Sortear novo desempate' : 'Sortear pedra maior';
+  els.tiebreakButton.disabled = spinning || tiebreakSpinning;
+}
 function render() {
   const count = game.cursor, latest = count ? game.bag[count - 1] : null;
   document.querySelectorAll('.mode').forEach(button => { const active = Number(button.dataset.mode) === game.total; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
@@ -211,9 +241,9 @@ function render() {
   els.resultBall.classList.toggle('has-result', Boolean(latest));
   els.drawCaption.textContent = count === game.total ? 'Todas as pedras foram sorteadas!' : latest ? (game.total === 75 ? `Letra ${letterFor(latest, game.total)} · Número ${latest}` : `Número ${latest} sorteado`) : 'Toque para revelar a primeira pedra';
   els.drawButtonText.textContent = count === game.total ? 'PARTIDA CONCLUÍDA' : 'GIRAR O GLOBO';
-  els.drawButton.disabled = spinning || count === game.total;
+  els.drawButton.disabled = spinning || tiebreakSpinning || count === game.total;
   els.gameStatus.textContent = count === game.total ? 'FINALIZADO' : 'EM JOGO';
-  renderBoard(); renderHistory();
+  renderBoard(); renderHistory(); renderRecent(); renderTiebreak();
 }
 function newGame(total, announce = true) {
   game = { total, bag: shuffledBag(total), cursor: 0 };
@@ -226,11 +256,11 @@ function newGame(total, announce = true) {
 }
 
 function draw() {
-  if (spinning || game.cursor >= game.total) return;
+  if (spinning || tiebreakSpinning || game.cursor >= game.total) return;
   ensureAudio();
   sfx.click();
   sfx.spin();
-  spinning = true; els.drawButton.disabled = true; els.drawButtonText.textContent = 'GIRANDO...';
+  spinning = true; els.drawButton.disabled = true; els.tiebreakButton.disabled = true; els.drawButtonText.textContent = 'GIRANDO...';
   els.drawCaption.textContent = 'Misturando as pedras...'; els.machine.classList.add('spinning');
   const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1250;
   window.setTimeout(() => {
@@ -239,6 +269,23 @@ function draw() {
     els.resultBall.classList.remove('pop'); void els.resultBall.offsetWidth; els.resultBall.classList.add('pop');
     const n = game.bag[game.cursor - 1]; els.announcement.textContent = `Pedra sorteada: ${letterFor(n, game.total) ? `${letterFor(n, game.total)}, ` : ''}${n}.`;
     if (game.cursor === game.total) sfx.complete(); else sfx.reveal();
+  }, delay);
+}
+
+function runTiebreak() {
+  if (spinning || tiebreakSpinning) return;
+  ensureAudio(); sfx.click(); sfx.spin();
+  tiebreakSpinning = true;
+  els.tiebreakGame.classList.add('drawing');
+  els.tiebreakButton.disabled = true; els.drawButton.disabled = true;
+  els.tiebreakButton.textContent = 'Sorteando...';
+  els.tiebreakResult.textContent = 'Duas pedras estão saindo do globo...';
+  const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1250;
+  window.setTimeout(() => {
+    game.tiebreak = drawTiebreak(game.total);
+    saveGame(); tiebreakSpinning = false;
+    els.tiebreakGame.classList.remove('drawing'); render(); sfx.reveal();
+    els.announcement.textContent = `Desempate: ganhador 1, pedra ${label(game.tiebreak.first)}; ganhador 2, pedra ${label(game.tiebreak.second)}. Venceu o ganhador ${game.tiebreak.winner}. O bingo continua.`;
   }, delay);
 }
 
@@ -253,6 +300,7 @@ catch {
 }
 if (game) {
 els.drawButton.addEventListener('click', draw);
+els.tiebreakButton.addEventListener('click', runTiebreak);
 els.soundButton?.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
   saveSoundPreference();
@@ -267,9 +315,9 @@ els.fullscreenButton.addEventListener('click', async () => {
   } catch { els.fullscreenButton.hidden = true; }
 });
 document.addEventListener('fullscreenchange', () => { els.fullscreenButton.textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia'; });
-els.resetButton.addEventListener('click', () => { if (confirm('Começar uma nova partida? O sorteio atual será apagado.')) { sfx.click(); newGame(game.total); } });
+els.resetButton.addEventListener('click', () => { if (spinning || tiebreakSpinning) return; if (confirm('Começar uma nova partida? O sorteio atual será apagado.')) { sfx.click(); newGame(game.total); } });
 document.querySelectorAll('.mode').forEach(button => button.addEventListener('click', () => {
-  const total = Number(button.dataset.mode); if (total === game.total || spinning) return;
+  const total = Number(button.dataset.mode); if (total === game.total || spinning || tiebreakSpinning) return;
   if (game.cursor > 0 && !confirm(`Mudar para ${total} pedras e começar uma nova partida?`)) return;
   sfx.click();
   newGame(total);

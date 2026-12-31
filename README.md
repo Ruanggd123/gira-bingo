@@ -1,6 +1,8 @@
 # Gira Bingo
 
-Sorteador de bingo para celular, com modos de 75 e 90 pedras, animação, painel, histórico em ordem de chamada e opção de tela cheia. A partida é salva no navegador do aparelho.
+Sorteador de bingo para celular, com modos de 75 e 90 pedras, animação, painel, últimas pedras chamadas, histórico em ordem e opção de tela cheia. A partida é salva no navegador do aparelho.
+
+O desempate **pedra maior** sorteia duas pedras de um conjunto separado, uma para cada ganhador. O maior número vence. Esse sorteio não consome pedras nem altera a ordem do bingo principal; o resultado do desempate também fica salvo no aparelho.
 
 ## Usar
 

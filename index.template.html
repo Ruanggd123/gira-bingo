@@ -41,9 +41,14 @@
           </div>
           <p class="draw-caption" id="draw-caption">Toque para revelar a primeira pedra</p>
           <button id="draw-button" class="draw-button" type="button"><span class="button-spark">✳</span><span id="draw-button-text">GIRAR O GLOBO</span><span aria-hidden="true">↗</span></button>
-          <p class="keyboard-hint">ou pressione <kbd>espaço</kbd></p>          <div class="panel-actions">
+          <p class="keyboard-hint">ou pressione <kbd>espaço</kbd></p>
+          <div class="panel-actions">
             <button id="sound-button" class="secondary-action" type="button" aria-pressed="true" aria-label="Som ligado">🔊 Som ligado</button>
             <button id="fullscreen-button" class="fullscreen-button" type="button">Tela cheia</button>
+          </div>
+          <div class="recent-calls" aria-label="Últimas pedras chamadas">
+            <span class="recent-title">ÚLTIMAS CHAMADAS</span>
+            <div id="recent-balls" class="recent-balls"><span class="recent-empty">Aguardando a primeira pedra</span></div>
           </div>
         </div>
       </section>
@@ -52,6 +57,19 @@
         <div class="stat"><span class="stat-label">PEDRAS SORTEADAS</span><div><strong id="drawn-count">0</strong><span id="total-count">/ 75</span></div></div>
         <div class="stat"><span class="stat-label">PEDRAS RESTANTES</span><div><strong id="remaining-count">75</strong><span> no globo</span></div></div>
         <div class="stat stat-latest"><span class="stat-label">ÚLTIMA PEDRA</span><div><strong id="latest-ball">—</strong></div></div>
+      </section>
+
+      <section class="tiebreak-section" aria-labelledby="tiebreak-title">
+        <div class="tiebreak-copy"><p class="eyebrow">DOIS GANHADORES?</p><h2 id="tiebreak-title">Desempate: pedra maior</h2><p>Sorteie uma pedra para cada pessoa. O maior número vence. O bingo principal continua exatamente de onde parou.</p></div>
+        <div class="tiebreak-game" id="tiebreak-game">
+          <div class="tiebreak-balls">
+            <div class="tiebreak-player" id="tiebreak-player-one"><span>GANHADOR 1</span><strong id="tiebreak-one">?</strong></div>
+            <span class="versus">×</span>
+            <div class="tiebreak-player" id="tiebreak-player-two"><span>GANHADOR 2</span><strong id="tiebreak-two">?</strong></div>
+          </div>
+          <p id="tiebreak-result" class="tiebreak-result">Pronto para desempatar</p>
+          <button type="button" id="tiebreak-button" class="tiebreak-button">Sortear pedra maior</button>
+        </div>
       </section>
 
       <section class="board-section" aria-labelledby="board-title">

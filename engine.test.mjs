@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import engine from './engine.js';
-const { randomInt, shuffledBag, letterFor, validGame } = engine;
+const { randomInt, shuffledBag, letterFor, drawTiebreak, validTiebreak, validGame } = engine;
 
 test('cada modo contém todas as pedras exatamente uma vez', () => {
   for (const total of [75, 90]) for (let run = 0; run < 100; run++) {
@@ -28,4 +28,13 @@ test('valida partida salva antes de restaurar', () => {
   assert.equal(validGame({ total: 75, bag, cursor: 20 }), true);
   assert.equal(validGame({ total: 75, bag: [...bag.slice(0, -1), bag[0]], cursor: 20 }), false);
   assert.equal(validGame({ total: 75, bag, cursor: 76 }), false);
+});
+
+test('desempate usa duas pedras distintas e identifica a maior', () => {
+  for (const total of [75, 90]) for (let run = 0; run < 100; run++) {
+    const result = drawTiebreak(total);
+    assert.equal(validTiebreak(result, total), true);
+    assert.equal(result.winner, result.first > result.second ? 1 : 2);
+  }
+  assert.equal(validTiebreak({ first: 10, second: 10, winner: 1 }, 75), false);
 });

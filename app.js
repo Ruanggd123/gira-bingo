@@ -1,5 +1,5 @@
 {
-const { shuffledBag, letterFor, drawTiebreak, validTiebreak, validGame } = window.BingoEngine;
+const { shuffledBag, letterFor, newTiebreakSession, drawTiebreakStone, finishTiebreakRound, startNextTiebreakRound, validTiebreakSession, validGame } = window.BingoEngine;
 
 const storageKey = 'gira-bingo-game-v1';
 const $ = id => document.getElementById(id);
@@ -11,9 +11,10 @@ const els = {
   drawnCount: $('drawn-count'), totalCount: $('total-count'), remainingCount: $('remaining-count'),
   latestBall: $('latest-ball'), historyCount: $('history-count'), gameStatus: $('game-status'), announcement: $('announcement'),
   saveStatus: $('save-status'), fullscreenButton: $('fullscreen-button'), soundButton: $('sound-button'),
-  recentBalls: $('recent-balls'), tiebreakGame: $('tiebreak-game'), tiebreakOne: $('tiebreak-one'),
-  tiebreakTwo: $('tiebreak-two'), tiebreakResult: $('tiebreak-result'), tiebreakButton: $('tiebreak-button'),
-  tiebreakPlayerOne: $('tiebreak-player-one'), tiebreakPlayerTwo: $('tiebreak-player-two')
+  recentBalls: $('recent-balls'), tiebreakGame: $('tiebreak-game'), tiebreakCurrent: $('tiebreak-current'),
+  tiebreakTurn: $('tiebreak-turn'), tiebreakResult: $('tiebreak-result'), tiebreakButton: $('tiebreak-button'),
+  tiebreakFinish: $('tiebreak-finish'), tiebreakRepeat: $('tiebreak-repeat'), tiebreakRestart: $('tiebreak-restart'),
+  tiebreakRounds: $('tiebreak-rounds')
 };
 let game;
 let spinning = false;
@@ -163,7 +164,7 @@ function loadGame() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (validGame(saved)) {
-      if (saved.tiebreak && !validTiebreak(saved.tiebreak, saved.total)) delete saved.tiebreak;
+      if (saved.tiebreak && !validTiebreakSession(saved.tiebreak, saved.total)) delete saved.tiebreak;
       return saved;
     }
   } catch { /* Storage can be unavailable. */ }
@@ -221,15 +222,61 @@ function renderRecent() {
   });
   els.recentBalls.replaceChildren(fragment);
 }
+function displayedTiebreakDraw(session) {
+  const draws = session.rounds.at(-1).draws;
+  if (['tied', 'finished'].includes(session.phase) && draws.length) {
+    const highest = Math.max(...draws.map(draw => draw.number));
+    return draws.find(draw => draw.number === highest);
+  }
+  return draws.at(-1);
+}
 function renderTiebreak() {
-  const result = game.tiebreak;
-  els.tiebreakOne.textContent = result ? label(result.first) : '?';
-  els.tiebreakTwo.textContent = result ? label(result.second) : '?';
-  els.tiebreakPlayerOne.classList.toggle('winner', Boolean(result && result.winner === 1));
-  els.tiebreakPlayerTwo.classList.toggle('winner', Boolean(result && result.winner === 2));
-  els.tiebreakResult.textContent = result ? `Ganhador ${result.winner} venceu com a pedra ${label(result.winner === 1 ? result.first : result.second)}!` : 'Pronto para desempatar';
-  els.tiebreakButton.textContent = result ? 'Sortear novo desempate' : 'Sortear pedra maior';
+  const session = game.tiebreak || newTiebreakSession();
+  const current = session.rounds.at(-1);
+  const displayed = displayedTiebreakDraw(session);
+  const nextId = session.phase === 'collecting' ? session.nextId : session.contenders[current.draws.length];
+  els.tiebreakCurrent.textContent = displayed ? label(displayed.number) : '?';
+  els.tiebreakTurn.textContent = displayed ? `RODADA ${session.round} · ${session.phase === 'tied' ? 'MAIOR PEDRA' : `GANHADOR ${displayed.id}`}` : `RODADA ${session.round}`;
+  if (session.phase === 'collecting') {
+    els.tiebreakResult.textContent = current.draws.length ? `${current.draws.length} ${current.draws.length === 1 ? 'pessoa já puxou' : 'pessoas já puxaram'}. Encerre quando todos jogarem.` : 'Cada ganhador puxa uma pedra por vez';
+    els.tiebreakButton.textContent = `Puxar pedra para ganhador ${nextId}`;
+  } else if (session.phase === 'replay') {
+    els.tiebreakResult.textContent = `Rodada ${session.round}: ${current.draws.length} de ${session.contenders.length} empatados já puxaram.`;
+    els.tiebreakButton.textContent = `Puxar pedra para ganhador ${nextId}`;
+  } else if (session.phase === 'tied') {
+    const highest = Math.max(...current.draws.map(draw => draw.number));
+    els.tiebreakResult.textContent = `Empate na maior pedra ${label(highest)}: ganhadores ${session.contenders.join(' e ')}.`;
+    els.tiebreakButton.textContent = `Iniciar rodada ${session.round + 1} entre empatados`;
+  } else {
+    const winner = session.contenders[0];
+    const number = current.draws.find(draw => draw.id === winner).number;
+    els.tiebreakResult.textContent = `Ganhador ${winner} venceu com a pedra ${label(number)}!`;
+  }
+  els.tiebreakButton.hidden = session.phase === 'finished';
   els.tiebreakButton.disabled = spinning || tiebreakSpinning;
+  els.tiebreakFinish.hidden = session.phase !== 'collecting' || current.draws.length < 2;
+  els.tiebreakFinish.disabled = spinning || tiebreakSpinning;
+  els.tiebreakRepeat.hidden = !displayed || !('speechSynthesis' in window);
+  els.tiebreakRepeat.disabled = spinning || tiebreakSpinning || !soundEnabled;
+  els.tiebreakRestart.hidden = session.round === 1 && current.draws.length === 0;
+  els.tiebreakRestart.disabled = spinning || tiebreakSpinning;
+  const fragment = document.createDocumentFragment();
+  session.rounds.forEach((round, index) => {
+    const section = document.createElement('div'); section.className = 'tiebreak-round';
+    const title = document.createElement('strong'); title.className = 'tiebreak-round-title'; title.textContent = `RODADA ${index + 1}`; section.append(title);
+    const list = document.createElement('div'); list.className = 'tiebreak-round-list';
+    const completed = index < session.round - 1 || ['tied', 'finished'].includes(session.phase);
+    const highest = completed && round.draws.length ? Math.max(...round.draws.map(draw => draw.number)) : null;
+    round.draws.forEach(draw => {
+      const chip = document.createElement('span'); chip.className = `tiebreak-chip${draw.number === highest ? ' top' : ''}`;
+      chip.textContent = `#${draw.id} · ${label(draw.number)}`;
+      chip.setAttribute('aria-label', `Ganhador ${draw.id}, pedra ${label(draw.number)}${draw.number === highest ? ', maior da rodada' : ''}`);
+      list.append(chip);
+    });
+    if (!round.draws.length) { const empty = document.createElement('span'); empty.className = 'tiebreak-list-empty'; empty.textContent = 'Aguardando pedras'; list.append(empty); }
+    section.append(list); fragment.append(section);
+  });
+  els.tiebreakRounds.replaceChildren(fragment);
 }
 function render() {
   const count = game.cursor, latest = count ? game.bag[count - 1] : null;
@@ -274,19 +321,51 @@ function draw() {
 
 function runTiebreak() {
   if (spinning || tiebreakSpinning) return;
+  if (!game.tiebreak) game.tiebreak = newTiebreakSession();
+  if (game.tiebreak.phase === 'tied') {
+    startNextTiebreakRound(game.tiebreak);
+    saveGame(); render();
+    els.announcement.textContent = `Rodada ${game.tiebreak.round} apenas entre os ganhadores empatados.`;
+    return;
+  }
+  if (game.tiebreak.phase === 'finished') return;
   ensureAudio(); sfx.click(); sfx.spin();
   tiebreakSpinning = true;
   els.tiebreakGame.classList.add('drawing');
-  els.tiebreakButton.disabled = true; els.drawButton.disabled = true;
+  els.tiebreakButton.disabled = true; els.tiebreakFinish.disabled = true; els.tiebreakRestart.disabled = true; els.drawButton.disabled = true;
   els.tiebreakButton.textContent = 'Sorteando...';
-  els.tiebreakResult.textContent = 'Duas pedras estão saindo do globo...';
+  els.tiebreakResult.textContent = 'Puxando uma pedra...';
   const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1250;
   window.setTimeout(() => {
-    game.tiebreak = drawTiebreak(game.total);
+    const drawn = drawTiebreakStone(game.tiebreak, game.total);
     saveGame(); tiebreakSpinning = false;
     els.tiebreakGame.classList.remove('drawing'); render(); sfx.reveal();
-    els.announcement.textContent = `Desempate: ganhador 1, pedra ${label(game.tiebreak.first)}; ganhador 2, pedra ${label(game.tiebreak.second)}. Venceu o ganhador ${game.tiebreak.winner}. O bingo continua.`;
+    speakTiebreakStone(drawn);
+    els.announcement.textContent = `Ganhador ${drawn.id} puxou a pedra ${label(drawn.number)}. ${game.tiebreak.phase === 'finished' ? els.tiebreakResult.textContent : ''}`;
   }, delay);
+}
+
+function speakTiebreakStone(draw) {
+  if (!soundEnabled || !('speechSynthesis' in window)) return;
+  const letter = letterFor(draw.number, game.total);
+  const speech = new SpeechSynthesisUtterance(`Ganhador ${draw.id}. ${letter ? `Letra ${letter}. ` : ''}Pedra ${draw.number}.`);
+  speech.lang = 'pt-BR'; speech.rate = 0.9;
+  window.speechSynthesis.cancel(); window.speechSynthesis.speak(speech);
+}
+
+function finishTiebreak() {
+  if (spinning || tiebreakSpinning || !game.tiebreak || game.tiebreak.phase !== 'collecting') return;
+  finishTiebreakRound(game.tiebreak);
+  saveGame(); render();
+  if (game.tiebreak.phase === 'finished') sfx.complete();
+  els.announcement.textContent = `${els.tiebreakResult.textContent} O bingo principal continua.`;
+}
+
+function restartTiebreak() {
+  if (spinning || tiebreakSpinning) return;
+  if (!confirm('Começar uma nova disputa da pedra maior? O bingo principal continuará igual.')) return;
+  game.tiebreak = newTiebreakSession(); saveGame(); render();
+  els.announcement.textContent = 'Nova disputa da pedra maior iniciada.';
 }
 
 soundEnabled = loadSoundPreference();
@@ -301,11 +380,15 @@ catch {
 if (game) {
 els.drawButton.addEventListener('click', draw);
 els.tiebreakButton.addEventListener('click', runTiebreak);
+els.tiebreakFinish.addEventListener('click', finishTiebreak);
+els.tiebreakRestart.addEventListener('click', restartTiebreak);
+els.tiebreakRepeat.addEventListener('click', () => { if (game.tiebreak) { const displayed = displayedTiebreakDraw(game.tiebreak); if (displayed) speakTiebreakStone(displayed); } });
 els.soundButton?.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
   saveSoundPreference();
   renderSoundButton();
-  if (soundEnabled) { ensureAudio(); sfx.toggle(true); } else { /* keep silent when turning off */ }
+  if (soundEnabled) { ensureAudio(); sfx.toggle(true); } else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  renderTiebreak();
 });
 if (!document.documentElement.requestFullscreen) els.fullscreenButton.hidden = true;
 els.fullscreenButton.addEventListener('click', async () => {

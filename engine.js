@@ -21,49 +21,39 @@ function letterFor(number, total) {
   return total === 75 ? 'BINGO'[Math.floor((number - 1) / 15)] : '';
 }
 
-function newTiebreakSession() {
-  return { phase: 'collecting', round: 1, nextId: 1, contenders: [], rounds: [{ draws: [] }] };
+function newTiebreakSession(total, cryptoSource = globalThis.crypto) {
+  return { total, bag: shuffledBag(total, cryptoSource), cursor: 0, draws: [], phase: 'collecting', winner: null };
 }
 
-function finishTiebreakRound(session) {
-  const draws = session.rounds.at(-1).draws;
-  if (session.phase !== 'collecting' && session.phase !== 'replay') throw new Error('Rodada encerrada');
-  if (draws.length < 2) throw new Error('Pelo menos duas pessoas precisam puxar uma pedra');
-  const highest = Math.max(...draws.map(draw => draw.number));
-  session.contenders = draws.filter(draw => draw.number === highest).map(draw => draw.id);
-  session.phase = session.contenders.length === 1 ? 'finished' : 'tied';
-  return { highest, contenders: [...session.contenders] };
-}
-
-function drawTiebreakStone(session, total, cryptoSource = globalThis.crypto) {
-  if (total !== 75 && total !== 90) throw new RangeError('Modo inválido');
-  if (session.phase !== 'collecting' && session.phase !== 'replay') throw new Error('Inicie uma rodada');
-  const draws = session.rounds.at(-1).draws;
-  const id = session.phase === 'collecting' ? session.nextId++ : session.contenders[draws.length];
-  if (!id) throw new Error('Todos já puxaram nesta rodada');
-  const draw = { id, number: randomInt(total, cryptoSource) + 1 };
-  draws.push(draw);
-  if (session.phase === 'replay' && draws.length === session.contenders.length) finishTiebreakRound(session);
+function drawTiebreakStone(session) {
+  if (session.phase !== 'collecting' || session.cursor >= session.total) throw new Error('Disputa encerrada');
+  const draw = { id: session.cursor + 1, number: session.bag[session.cursor] };
+  session.draws.push(draw);
+  session.cursor += 1;
+  if (draw.number === session.total) {
+    session.phase = 'finished';
+    session.winner = draw.id;
+  }
   return draw;
 }
 
-function startNextTiebreakRound(session) {
-  if (session.phase !== 'tied') throw new Error('Não há empate para repetir');
-  session.round += 1;
-  session.phase = 'replay';
-  session.rounds.push({ draws: [] });
+function finishTiebreakContest(session) {
+  if (session.phase !== 'collecting' || session.draws.length < 2) throw new Error('Pelo menos duas pessoas precisam puxar uma pedra');
+  const highest = Math.max(...session.draws.map(draw => draw.number));
+  session.winner = session.draws.find(draw => draw.number === highest).id;
+  session.phase = 'finished';
+  return { highest, winner: session.winner };
 }
 
 function validTiebreakSession(session, total) {
-  if (!session || !['collecting', 'replay', 'tied', 'finished'].includes(session.phase)
-    || !Number.isInteger(session.round) || session.round < 1 || session.round > 100
-    || !Number.isInteger(session.nextId) || session.nextId < 1 || session.nextId > 1000
-    || !Array.isArray(session.rounds) || session.rounds.length !== session.round
-    || !Array.isArray(session.contenders) || session.contenders.some(id => !Number.isInteger(id) || id < 1 || id >= session.nextId)) return false;
-  return session.rounds.every(round => Array.isArray(round.draws)
-    && new Set(round.draws.map(draw => draw.id)).size === round.draws.length
-    && round.draws.every(draw => Number.isInteger(draw.id) && draw.id >= 1 && draw.id < session.nextId
-      && Number.isInteger(draw.number) && draw.number >= 1 && draw.number <= total));
+  if (!session || session.total !== total || !['collecting', 'finished'].includes(session.phase)
+    || !validGame({ total, bag: session.bag, cursor: session.cursor })
+    || !Array.isArray(session.draws) || session.draws.length !== session.cursor
+    || !session.draws.every((draw, index) => draw && draw.id === index + 1 && draw.number === session.bag[index])) return false;
+  const highestDraw = session.draws.reduce((best, draw) => !best || draw.number > best.number ? draw : best, null);
+  return session.phase === 'collecting'
+    ? session.winner === null && (!highestDraw || highestDraw.number < total)
+    : Boolean(highestDraw && session.winner === highestDraw.id);
 }
 
 function validGame(game) {
@@ -72,6 +62,6 @@ function validGame(game) {
   return seen.size === game.total && game.bag.every(n => Number.isInteger(n) && n >= 1 && n <= game.total);
 }
 
-const BingoEngine = { randomInt, shuffledBag, letterFor, newTiebreakSession, drawTiebreakStone, finishTiebreakRound, startNextTiebreakRound, validTiebreakSession, validGame };
+const BingoEngine = { randomInt, shuffledBag, letterFor, newTiebreakSession, drawTiebreakStone, finishTiebreakContest, validTiebreakSession, validGame };
 if (typeof window !== 'undefined') window.BingoEngine = BingoEngine;
 if (typeof module !== 'undefined') module.exports = BingoEngine;

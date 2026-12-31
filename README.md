@@ -2,7 +2,7 @@
 
 Sorteador de bingo para celular, com modos de 75 e 90 pedras, animação, painel, últimas pedras chamadas, histórico em ordem e opção de tela cheia. A partida é salva no navegador do aparelho.
 
-Na disputa **pedra maior**, cada ganhador puxa uma pedra por toque. Quando todos jogarem, encerre a rodada. Se duas ou mais pessoas empatarem na maior pedra, apenas elas participam da rodada seguinte, até sobrar uma vencedora. As pedras dessa disputa são independentes e podem coincidir, para permitir um empate justo. A disputa não consome pedras nem altera a ordem do bingo principal; seu resultado fica salvo no aparelho. Se o navegador oferecer voz em português, cada pedra da disputa é anunciada quando o som estiver ligado.
+Na disputa **pedra maior**, cada ganhador puxa uma pedra por toque. Os números são mostrados sem letra e não se repetem. Quando todos jogarem, encerre a disputa para ver quem tirou o maior. A pedra máxima (75 ou 90, conforme o modo) encerra a disputa imediatamente. Esse sorteio usa um conjunto separado e não altera o bingo principal; seu resultado fica salvo no aparelho. Há efeitos sonoros, sem voz.
 
 ## Usar
 

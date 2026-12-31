@@ -60,14 +60,14 @@
       </section>
 
       <section class="tiebreak-section" aria-labelledby="tiebreak-title">
-        <div class="tiebreak-copy"><p class="eyebrow">VÁRIOS GANHADORES?</p><h2 id="tiebreak-title">Disputa da pedra maior</h2><p>Cada pessoa aperta uma vez para puxar sua pedra. Encerre a rodada quando todos tiverem jogado. Se houver empate na maior, só os empatados puxam novamente. O bingo principal continua normalmente.</p></div>
+        <div class="tiebreak-copy"><p class="eyebrow">VÁRIOS GANHADORES?</p><h2 id="tiebreak-title">Disputa da pedra maior</h2><p>Cada pessoa aperta uma vez. As pedras não se repetem; quem tirar o maior número vence ao encerrar. Se sair a pedra máxima, a vitória é imediata. O bingo principal continua normalmente.</p></div>
         <div class="tiebreak-game" id="tiebreak-game">
-          <div class="tiebreak-top"><span id="tiebreak-turn">GANHADOR 1</span><strong id="tiebreak-current">?</strong></div>
+          <div class="tiebreak-stage" aria-hidden="true"><div class="tiebreak-orbit"></div><div class="tiebreak-orbit second"></div><span class="tiebreak-spark spark-one"></span><span class="tiebreak-spark spark-two"></span><span class="tiebreak-spark spark-three"></span><div class="tiebreak-top"><span id="tiebreak-turn">PRÓXIMO: GANHADOR 1</span><strong id="tiebreak-current">?</strong></div></div>
+          <div class="tiebreak-meta"><span id="tiebreak-leader">Nenhuma pedra puxada</span><span id="tiebreak-used">0 / 75 pedras usadas</span></div>
           <p id="tiebreak-result" class="tiebreak-result">Cada ganhador puxa uma pedra por vez</p>
           <button type="button" id="tiebreak-button" class="tiebreak-button">Puxar pedra para ganhador 1</button>
           <div class="tiebreak-actions">
-            <button type="button" id="tiebreak-finish" class="tiebreak-secondary" hidden>Encerrar rodada e ver a maior</button>
-            <button type="button" id="tiebreak-repeat" class="tiebreak-secondary" hidden>🔊 Repetir pedra</button>
+            <button type="button" id="tiebreak-finish" class="tiebreak-secondary" hidden>Encerrar disputa e ver vencedor</button>
             <button type="button" id="tiebreak-restart" class="tiebreak-secondary">↻ Nova disputa</button>
           </div>
           <div id="tiebreak-rounds" class="tiebreak-rounds" aria-label="Pedras da disputa"></div>

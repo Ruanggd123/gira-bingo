@@ -29,6 +29,10 @@
 @media(max-width:900px){.tiebreak-section{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:740px){.tiebreak-top strong{min-width:72px;height:70px;font-size:29px}.tiebreak-actions{gap:6px}.tiebreak-secondary{font-size:10px}}
 
+.tiebreak-game{background:linear-gradient(160deg,#0b2830,#102f36);box-shadow:inset 0 1px #ffffff16,0 15px 32px #001b2160}.tiebreak-stage{position:relative;height:210px;border:1px solid #416f69;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#2b6865 0,#17474a 38%,#0e303b 75%);display:grid;place-items:center;isolation:isolate}.tiebreak-stage:before{content:'';position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 20%,#bde7ad15 27%,transparent 35% 54%,#bde7ad15 60%,transparent 68%);animation:tiebreakAmbient 12s linear infinite;z-index:-1}.tiebreak-orbit{position:absolute;width:175px;height:175px;border:1px solid #c9f3bd50;border-radius:50%;box-shadow:0 0 0 18px #b9ecb009,0 0 0 42px #b9ecb007}.tiebreak-orbit.second{width:235px;height:82px;transform:rotate(-32deg);border-color:#b1e0ce40}.tiebreak-top{position:relative;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;width:100%;padding:0}.tiebreak-top span{font-size:11px;color:#d2eabf;text-shadow:0 2px 5px #082722}.tiebreak-top strong{width:116px;height:116px;min-width:116px;margin:0;padding:0;border-radius:50%;background:radial-gradient(circle at 27% 18%,#fffdf0 0,#fff4c8 31%,#e9d999 72%,#b6a25e 100%);font:900 57px 'Outfit',Arial;box-shadow:inset -10px -12px 18px #af985d,inset 6px 7px 12px #fff9e5,0 12px 22px #001c2377,0 0 0 5px #fcf5cd35}.tiebreak-spark{position:absolute;width:9px;height:9px;border-radius:50%;background:#e0f7a5;box-shadow:0 0 14px #e0f7a5;opacity:.85}.spark-one{top:29px;left:24%}.spark-two{right:21%;top:56px;width:6px;height:6px}.spark-three{left:30%;bottom:22px;width:5px;height:5px}.tiebreak-meta{display:flex;justify-content:space-between;gap:10px;margin:15px 0 8px;color:#a9c8bd;font-size:11px;font-weight:800}.tiebreak-meta span:first-child{color:#ddecaa}.tiebreak-rounds{display:flex;flex-wrap:wrap;gap:7px;max-height:210px}.tiebreak-chip{font-size:14px;padding:8px 10px}.tiebreak-game.drawing .tiebreak-stage{background:radial-gradient(circle at center,#428b7e,#17454b 54%,#0a2a35)}.tiebreak-game.drawing .tiebreak-orbit{animation:tiebreakOrbit .45s linear infinite}.tiebreak-game.drawing .tiebreak-orbit.second{animation:tiebreakOrbitTwo .62s linear infinite}.tiebreak-game.drawing .tiebreak-top strong{animation:tiebreakWhirl .42s ease-in-out infinite alternate}.tiebreak-game.drawing .tiebreak-spark{animation:tiebreakSpark .3s ease-in-out infinite alternate}.tiebreak-game.reveal .tiebreak-top strong{animation:tiebreakReveal .7s cubic-bezier(.2,1.55,.35,1)}.tiebreak-game.finished .tiebreak-stage{border-color:#e6f39e;background:radial-gradient(circle at center,#678d58,#23554b 56%,#0c3038)}.tiebreak-game.finished .tiebreak-orbit{border-color:#e8f6a8aa;box-shadow:0 0 0 18px #eaf7ab15,0 0 0 42px #eaf7ab0b}.tiebreak-game.finished .tiebreak-top strong{box-shadow:inset -10px -12px 18px #af985d,inset 6px 7px 12px #fff9e5,0 12px 22px #001c2377,0 0 26px #e6f39ebb}.tiebreak-game.finished .tiebreak-spark{animation:tiebreakCelebrate 1.2s ease-out infinite alternate}@keyframes tiebreakAmbient{to{transform:rotate(360deg)}}@keyframes tiebreakOrbit{to{transform:rotate(360deg)}}@keyframes tiebreakOrbitTwo{to{transform:rotate(328deg)}}@keyframes tiebreakWhirl{to{transform:translateY(-14px) rotate(15deg) scale(.86)}}@keyframes tiebreakSpark{to{transform:translate(15px,-10px) scale(1.6);opacity:.4}}@keyframes tiebreakReveal{0%{transform:translateY(36px) scale(.4);opacity:.2}65%{transform:translateY(-12px) scale(1.15);opacity:1}100%{transform:translateY(0) scale(1)}}@keyframes tiebreakCelebrate{to{transform:translate(12px,-18px) scale(1.5);opacity:.4}}
+@media(max-width:740px){.tiebreak-stage{height:190px}.tiebreak-top strong{width:105px;height:105px;min-width:105px;font-size:51px}.tiebreak-meta{font-size:10px}}
+@media(max-width:390px){.tiebreak-stage{height:175px}.tiebreak-meta{flex-wrap:wrap;gap:4px}}
+
 </style>
 </head>
 <body>
@@ -83,14 +87,14 @@
       </section>
 
       <section class="tiebreak-section" aria-labelledby="tiebreak-title">
-        <div class="tiebreak-copy"><p class="eyebrow">VÁRIOS GANHADORES?</p><h2 id="tiebreak-title">Disputa da pedra maior</h2><p>Cada pessoa aperta uma vez para puxar sua pedra. Encerre a rodada quando todos tiverem jogado. Se houver empate na maior, só os empatados puxam novamente. O bingo principal continua normalmente.</p></div>
+        <div class="tiebreak-copy"><p class="eyebrow">VÁRIOS GANHADORES?</p><h2 id="tiebreak-title">Disputa da pedra maior</h2><p>Cada pessoa aperta uma vez. As pedras não se repetem; quem tirar o maior número vence ao encerrar. Se sair a pedra máxima, a vitória é imediata. O bingo principal continua normalmente.</p></div>
         <div class="tiebreak-game" id="tiebreak-game">
-          <div class="tiebreak-top"><span id="tiebreak-turn">GANHADOR 1</span><strong id="tiebreak-current">?</strong></div>
+          <div class="tiebreak-stage" aria-hidden="true"><div class="tiebreak-orbit"></div><div class="tiebreak-orbit second"></div><span class="tiebreak-spark spark-one"></span><span class="tiebreak-spark spark-two"></span><span class="tiebreak-spark spark-three"></span><div class="tiebreak-top"><span id="tiebreak-turn">PRÓXIMO: GANHADOR 1</span><strong id="tiebreak-current">?</strong></div></div>
+          <div class="tiebreak-meta"><span id="tiebreak-leader">Nenhuma pedra puxada</span><span id="tiebreak-used">0 / 75 pedras usadas</span></div>
           <p id="tiebreak-result" class="tiebreak-result">Cada ganhador puxa uma pedra por vez</p>
           <button type="button" id="tiebreak-button" class="tiebreak-button">Puxar pedra para ganhador 1</button>
           <div class="tiebreak-actions">
-            <button type="button" id="tiebreak-finish" class="tiebreak-secondary" hidden>Encerrar rodada e ver a maior</button>
-            <button type="button" id="tiebreak-repeat" class="tiebreak-secondary" hidden>🔊 Repetir pedra</button>
+            <button type="button" id="tiebreak-finish" class="tiebreak-secondary" hidden>Encerrar disputa e ver vencedor</button>
             <button type="button" id="tiebreak-restart" class="tiebreak-secondary">↻ Nova disputa</button>
           </div>
           <div id="tiebreak-rounds" class="tiebreak-rounds" aria-label="Pedras da disputa"></div>
@@ -132,49 +136,39 @@ function letterFor(number, total) {
   return total === 75 ? 'BINGO'[Math.floor((number - 1) / 15)] : '';
 }
 
-function newTiebreakSession() {
-  return { phase: 'collecting', round: 1, nextId: 1, contenders: [], rounds: [{ draws: [] }] };
+function newTiebreakSession(total, cryptoSource = globalThis.crypto) {
+  return { total, bag: shuffledBag(total, cryptoSource), cursor: 0, draws: [], phase: 'collecting', winner: null };
 }
 
-function finishTiebreakRound(session) {
-  const draws = session.rounds.at(-1).draws;
-  if (session.phase !== 'collecting' && session.phase !== 'replay') throw new Error('Rodada encerrada');
-  if (draws.length < 2) throw new Error('Pelo menos duas pessoas precisam puxar uma pedra');
-  const highest = Math.max(...draws.map(draw => draw.number));
-  session.contenders = draws.filter(draw => draw.number === highest).map(draw => draw.id);
-  session.phase = session.contenders.length === 1 ? 'finished' : 'tied';
-  return { highest, contenders: [...session.contenders] };
-}
-
-function drawTiebreakStone(session, total, cryptoSource = globalThis.crypto) {
-  if (total !== 75 && total !== 90) throw new RangeError('Modo inválido');
-  if (session.phase !== 'collecting' && session.phase !== 'replay') throw new Error('Inicie uma rodada');
-  const draws = session.rounds.at(-1).draws;
-  const id = session.phase === 'collecting' ? session.nextId++ : session.contenders[draws.length];
-  if (!id) throw new Error('Todos já puxaram nesta rodada');
-  const draw = { id, number: randomInt(total, cryptoSource) + 1 };
-  draws.push(draw);
-  if (session.phase === 'replay' && draws.length === session.contenders.length) finishTiebreakRound(session);
+function drawTiebreakStone(session) {
+  if (session.phase !== 'collecting' || session.cursor >= session.total) throw new Error('Disputa encerrada');
+  const draw = { id: session.cursor + 1, number: session.bag[session.cursor] };
+  session.draws.push(draw);
+  session.cursor += 1;
+  if (draw.number === session.total) {
+    session.phase = 'finished';
+    session.winner = draw.id;
+  }
   return draw;
 }
 
-function startNextTiebreakRound(session) {
-  if (session.phase !== 'tied') throw new Error('Não há empate para repetir');
-  session.round += 1;
-  session.phase = 'replay';
-  session.rounds.push({ draws: [] });
+function finishTiebreakContest(session) {
+  if (session.phase !== 'collecting' || session.draws.length < 2) throw new Error('Pelo menos duas pessoas precisam puxar uma pedra');
+  const highest = Math.max(...session.draws.map(draw => draw.number));
+  session.winner = session.draws.find(draw => draw.number === highest).id;
+  session.phase = 'finished';
+  return { highest, winner: session.winner };
 }
 
 function validTiebreakSession(session, total) {
-  if (!session || !['collecting', 'replay', 'tied', 'finished'].includes(session.phase)
-    || !Number.isInteger(session.round) || session.round < 1 || session.round > 100
-    || !Number.isInteger(session.nextId) || session.nextId < 1 || session.nextId > 1000
-    || !Array.isArray(session.rounds) || session.rounds.length !== session.round
-    || !Array.isArray(session.contenders) || session.contenders.some(id => !Number.isInteger(id) || id < 1 || id >= session.nextId)) return false;
-  return session.rounds.every(round => Array.isArray(round.draws)
-    && new Set(round.draws.map(draw => draw.id)).size === round.draws.length
-    && round.draws.every(draw => Number.isInteger(draw.id) && draw.id >= 1 && draw.id < session.nextId
-      && Number.isInteger(draw.number) && draw.number >= 1 && draw.number <= total));
+  if (!session || session.total !== total || !['collecting', 'finished'].includes(session.phase)
+    || !validGame({ total, bag: session.bag, cursor: session.cursor })
+    || !Array.isArray(session.draws) || session.draws.length !== session.cursor
+    || !session.draws.every((draw, index) => draw && draw.id === index + 1 && draw.number === session.bag[index])) return false;
+  const highestDraw = session.draws.reduce((best, draw) => !best || draw.number > best.number ? draw : best, null);
+  return session.phase === 'collecting'
+    ? session.winner === null && (!highestDraw || highestDraw.number < total)
+    : Boolean(highestDraw && session.winner === highestDraw.id);
 }
 
 function validGame(game) {
@@ -183,14 +177,14 @@ function validGame(game) {
   return seen.size === game.total && game.bag.every(n => Number.isInteger(n) && n >= 1 && n <= game.total);
 }
 
-const BingoEngine = { randomInt, shuffledBag, letterFor, newTiebreakSession, drawTiebreakStone, finishTiebreakRound, startNextTiebreakRound, validTiebreakSession, validGame };
+const BingoEngine = { randomInt, shuffledBag, letterFor, newTiebreakSession, drawTiebreakStone, finishTiebreakContest, validTiebreakSession, validGame };
 if (typeof window !== 'undefined') window.BingoEngine = BingoEngine;
 if (typeof module !== 'undefined') module.exports = BingoEngine;
 
 </script>
   <script>
 {
-const { shuffledBag, letterFor, newTiebreakSession, drawTiebreakStone, finishTiebreakRound, startNextTiebreakRound, validTiebreakSession, validGame } = window.BingoEngine;
+const { shuffledBag, letterFor, newTiebreakSession, drawTiebreakStone, finishTiebreakContest, validTiebreakSession, validGame } = window.BingoEngine;
 
 const storageKey = 'gira-bingo-game-v1';
 const $ = id => document.getElementById(id);
@@ -204,8 +198,8 @@ const els = {
   saveStatus: $('save-status'), fullscreenButton: $('fullscreen-button'), soundButton: $('sound-button'),
   recentBalls: $('recent-balls'), tiebreakGame: $('tiebreak-game'), tiebreakCurrent: $('tiebreak-current'),
   tiebreakTurn: $('tiebreak-turn'), tiebreakResult: $('tiebreak-result'), tiebreakButton: $('tiebreak-button'),
-  tiebreakFinish: $('tiebreak-finish'), tiebreakRepeat: $('tiebreak-repeat'), tiebreakRestart: $('tiebreak-restart'),
-  tiebreakRounds: $('tiebreak-rounds')
+  tiebreakFinish: $('tiebreak-finish'), tiebreakRestart: $('tiebreak-restart'),
+  tiebreakRounds: $('tiebreak-rounds'), tiebreakLeader: $('tiebreak-leader'), tiebreakUsed: $('tiebreak-used')
 };
 let game;
 let spinning = false;
@@ -355,11 +349,11 @@ function loadGame() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (validGame(saved)) {
-      if (saved.tiebreak && !validTiebreakSession(saved.tiebreak, saved.total)) delete saved.tiebreak;
+      if (!validTiebreakSession(saved.tiebreak, saved.total)) saved.tiebreak = newTiebreakSession(saved.total);
       return saved;
     }
   } catch { /* Storage can be unavailable. */ }
-  return { total: 75, bag: shuffledBag(75), cursor: 0 };
+  return { total: 75, bag: shuffledBag(75), cursor: 0, tiebreak: newTiebreakSession(75) };
 }
 function saveGame() {
   try { localStorage.setItem(storageKey, JSON.stringify(game)); storageWorks = true; }
@@ -414,59 +408,36 @@ function renderRecent() {
   els.recentBalls.replaceChildren(fragment);
 }
 function displayedTiebreakDraw(session) {
-  const draws = session.rounds.at(-1).draws;
-  if (['tied', 'finished'].includes(session.phase) && draws.length) {
-    const highest = Math.max(...draws.map(draw => draw.number));
-    return draws.find(draw => draw.number === highest);
-  }
-  return draws.at(-1);
+  if (session.phase === 'finished') return session.draws.find(draw => draw.id === session.winner);
+  return session.draws.at(-1);
 }
 function renderTiebreak() {
-  const session = game.tiebreak || newTiebreakSession();
-  const current = session.rounds.at(-1);
+  const session = game.tiebreak;
   const displayed = displayedTiebreakDraw(session);
-  const nextId = session.phase === 'collecting' ? session.nextId : session.contenders[current.draws.length];
-  els.tiebreakCurrent.textContent = displayed ? label(displayed.number) : '?';
-  els.tiebreakTurn.textContent = displayed ? `RODADA ${session.round} · ${session.phase === 'tied' ? 'MAIOR PEDRA' : `GANHADOR ${displayed.id}`}` : `RODADA ${session.round}`;
-  if (session.phase === 'collecting') {
-    els.tiebreakResult.textContent = current.draws.length ? `${current.draws.length} ${current.draws.length === 1 ? 'pessoa já puxou' : 'pessoas já puxaram'}. Encerre quando todos jogarem.` : 'Cada ganhador puxa uma pedra por vez';
-    els.tiebreakButton.textContent = `Puxar pedra para ganhador ${nextId}`;
-  } else if (session.phase === 'replay') {
-    els.tiebreakResult.textContent = `Rodada ${session.round}: ${current.draws.length} de ${session.contenders.length} empatados já puxaram.`;
-    els.tiebreakButton.textContent = `Puxar pedra para ganhador ${nextId}`;
-  } else if (session.phase === 'tied') {
-    const highest = Math.max(...current.draws.map(draw => draw.number));
-    els.tiebreakResult.textContent = `Empate na maior pedra ${label(highest)}: ganhadores ${session.contenders.join(' e ')}.`;
-    els.tiebreakButton.textContent = `Iniciar rodada ${session.round + 1} entre empatados`;
-  } else {
-    const winner = session.contenders[0];
-    const number = current.draws.find(draw => draw.id === winner).number;
-    els.tiebreakResult.textContent = `Ganhador ${winner} venceu com a pedra ${label(number)}!`;
-  }
+  const leader = session.draws.reduce((best, draw) => !best || draw.number > best.number ? draw : best, null);
+  els.tiebreakCurrent.textContent = displayed ? displayed.number : '?';
+  els.tiebreakTurn.textContent = session.phase === 'finished' ? `PEDRA VENCEDORA · GANHADOR ${session.winner}` : displayed ? `PEDRA DO GANHADOR ${displayed.id}` : `PRÓXIMO: GANHADOR 1`;
+  els.tiebreakLeader.textContent = leader ? `Líder: ganhador ${leader.id} com ${leader.number}` : 'Nenhuma pedra puxada';
+  els.tiebreakUsed.textContent = `${session.cursor} / ${game.total} pedras usadas`;
+  els.tiebreakResult.textContent = session.phase === 'finished'
+    ? `Ganhador ${session.winner} venceu com a pedra ${leader.number}!${leader.number === game.total ? ' Pedra máxima!' : ''}`
+    : session.draws.length ? `Ganhador ${session.draws.at(-1).id} tirou ${session.draws.at(-1).number}. Próximo: ganhador ${session.cursor + 1}.` : 'Cada ganhador puxa uma pedra por vez';
+  els.tiebreakButton.textContent = `Puxar pedra para ganhador ${session.cursor + 1}`;
   els.tiebreakButton.hidden = session.phase === 'finished';
   els.tiebreakButton.disabled = spinning || tiebreakSpinning;
-  els.tiebreakFinish.hidden = session.phase !== 'collecting' || current.draws.length < 2;
+  els.tiebreakFinish.hidden = session.phase === 'finished' || session.draws.length < 2;
   els.tiebreakFinish.disabled = spinning || tiebreakSpinning;
-  els.tiebreakRepeat.hidden = !displayed || !('speechSynthesis' in window);
-  els.tiebreakRepeat.disabled = spinning || tiebreakSpinning || !soundEnabled;
-  els.tiebreakRestart.hidden = session.round === 1 && current.draws.length === 0;
+  els.tiebreakRestart.hidden = session.draws.length === 0;
   els.tiebreakRestart.disabled = spinning || tiebreakSpinning;
+  els.tiebreakGame.classList.toggle('finished', session.phase === 'finished');
   const fragment = document.createDocumentFragment();
-  session.rounds.forEach((round, index) => {
-    const section = document.createElement('div'); section.className = 'tiebreak-round';
-    const title = document.createElement('strong'); title.className = 'tiebreak-round-title'; title.textContent = `RODADA ${index + 1}`; section.append(title);
-    const list = document.createElement('div'); list.className = 'tiebreak-round-list';
-    const completed = index < session.round - 1 || ['tied', 'finished'].includes(session.phase);
-    const highest = completed && round.draws.length ? Math.max(...round.draws.map(draw => draw.number)) : null;
-    round.draws.forEach(draw => {
-      const chip = document.createElement('span'); chip.className = `tiebreak-chip${draw.number === highest ? ' top' : ''}`;
-      chip.textContent = `#${draw.id} · ${label(draw.number)}`;
-      chip.setAttribute('aria-label', `Ganhador ${draw.id}, pedra ${label(draw.number)}${draw.number === highest ? ', maior da rodada' : ''}`);
-      list.append(chip);
-    });
-    if (!round.draws.length) { const empty = document.createElement('span'); empty.className = 'tiebreak-list-empty'; empty.textContent = 'Aguardando pedras'; list.append(empty); }
-    section.append(list); fragment.append(section);
+  session.draws.forEach(draw => {
+    const chip = document.createElement('span'); chip.className = `tiebreak-chip${draw.id === leader?.id ? ' top' : ''}`;
+    chip.textContent = `#${draw.id} · ${draw.number}`;
+    chip.setAttribute('aria-label', `Ganhador ${draw.id}, pedra ${draw.number}${draw.id === leader?.id ? ', maior até agora' : ''}`);
+    fragment.append(chip);
   });
+  if (!session.draws.length) { const empty = document.createElement('span'); empty.className = 'tiebreak-list-empty'; empty.textContent = 'Aguardando a primeira pedra'; fragment.append(empty); }
   els.tiebreakRounds.replaceChildren(fragment);
 }
 function render() {
@@ -484,7 +455,7 @@ function render() {
   renderBoard(); renderHistory(); renderRecent(); renderTiebreak();
 }
 function newGame(total, announce = true) {
-  game = { total, bag: shuffledBag(total), cursor: 0 };
+  game = { total, bag: shuffledBag(total), cursor: 0, tiebreak: newTiebreakSession(total) };
   saveGame();
   render();
   if (announce) {
@@ -512,50 +483,37 @@ function draw() {
 
 function runTiebreak() {
   if (spinning || tiebreakSpinning) return;
-  if (!game.tiebreak) game.tiebreak = newTiebreakSession();
-  if (game.tiebreak.phase === 'tied') {
-    startNextTiebreakRound(game.tiebreak);
-    saveGame(); render();
-    els.announcement.textContent = `Rodada ${game.tiebreak.round} apenas entre os ganhadores empatados.`;
-    return;
-  }
   if (game.tiebreak.phase === 'finished') return;
   ensureAudio(); sfx.click(); sfx.spin();
   tiebreakSpinning = true;
-  els.tiebreakGame.classList.add('drawing');
+  els.tiebreakGame.classList.remove('reveal'); els.tiebreakGame.classList.add('drawing');
   els.tiebreakButton.disabled = true; els.tiebreakFinish.disabled = true; els.tiebreakRestart.disabled = true; els.drawButton.disabled = true;
   els.tiebreakButton.textContent = 'Sorteando...';
+  els.tiebreakCurrent.textContent = '?'; els.tiebreakTurn.textContent = 'PEDRA GIRANDO';
   els.tiebreakResult.textContent = 'Puxando uma pedra...';
   const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1250;
   window.setTimeout(() => {
-    const drawn = drawTiebreakStone(game.tiebreak, game.total);
+    const drawn = drawTiebreakStone(game.tiebreak);
     saveGame(); tiebreakSpinning = false;
-    els.tiebreakGame.classList.remove('drawing'); render(); sfx.reveal();
-    speakTiebreakStone(drawn);
-    els.announcement.textContent = `Ganhador ${drawn.id} puxou a pedra ${label(drawn.number)}. ${game.tiebreak.phase === 'finished' ? els.tiebreakResult.textContent : ''}`;
+    els.tiebreakGame.classList.remove('drawing'); render();
+    void els.tiebreakGame.offsetWidth; els.tiebreakGame.classList.add('reveal');
+    if (game.tiebreak.phase === 'finished') sfx.complete(); else sfx.reveal();
+    els.announcement.textContent = `Ganhador ${drawn.id} puxou a pedra ${drawn.number}. ${game.tiebreak.phase === 'finished' ? 'Pedra máxima, vitória imediata!' : ''}`;
   }, delay);
-}
-
-function speakTiebreakStone(draw) {
-  if (!soundEnabled || !('speechSynthesis' in window)) return;
-  const letter = letterFor(draw.number, game.total);
-  const speech = new SpeechSynthesisUtterance(`Ganhador ${draw.id}. ${letter ? `Letra ${letter}. ` : ''}Pedra ${draw.number}.`);
-  speech.lang = 'pt-BR'; speech.rate = 0.9;
-  window.speechSynthesis.cancel(); window.speechSynthesis.speak(speech);
 }
 
 function finishTiebreak() {
   if (spinning || tiebreakSpinning || !game.tiebreak || game.tiebreak.phase !== 'collecting') return;
-  finishTiebreakRound(game.tiebreak);
+  finishTiebreakContest(game.tiebreak);
   saveGame(); render();
-  if (game.tiebreak.phase === 'finished') sfx.complete();
+  els.tiebreakGame.classList.remove('reveal'); void els.tiebreakGame.offsetWidth; els.tiebreakGame.classList.add('reveal'); sfx.complete();
   els.announcement.textContent = `${els.tiebreakResult.textContent} O bingo principal continua.`;
 }
 
 function restartTiebreak() {
   if (spinning || tiebreakSpinning) return;
   if (!confirm('Começar uma nova disputa da pedra maior? O bingo principal continuará igual.')) return;
-  game.tiebreak = newTiebreakSession(); saveGame(); render();
+  game.tiebreak = newTiebreakSession(game.total); els.tiebreakGame.classList.remove('reveal'); saveGame(); render();
   els.announcement.textContent = 'Nova disputa da pedra maior iniciada.';
 }
 
@@ -573,13 +531,11 @@ els.drawButton.addEventListener('click', draw);
 els.tiebreakButton.addEventListener('click', runTiebreak);
 els.tiebreakFinish.addEventListener('click', finishTiebreak);
 els.tiebreakRestart.addEventListener('click', restartTiebreak);
-els.tiebreakRepeat.addEventListener('click', () => { if (game.tiebreak) { const displayed = displayedTiebreakDraw(game.tiebreak); if (displayed) speakTiebreakStone(displayed); } });
 els.soundButton?.addEventListener('click', () => {
   soundEnabled = !soundEnabled;
   saveSoundPreference();
   renderSoundButton();
-  if (soundEnabled) { ensureAudio(); sfx.toggle(true); } else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  renderTiebreak();
+  if (soundEnabled) { ensureAudio(); sfx.toggle(true); }
 });
 if (!document.documentElement.requestFullscreen) els.fullscreenButton.hidden = true;
 els.fullscreenButton.addEventListener('click', async () => {
